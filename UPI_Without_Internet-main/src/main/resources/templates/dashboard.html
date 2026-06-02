@@ -1,0 +1,1924 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPI Offline Mesh - Professional Dashboard</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0f172a;
+            --secondary: #1e293b;
+            --tertiary: #334155;
+            --accent: #06b6d4;
+            --accent-hover: #0891b2;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --glass-bg: rgba(15, 23, 42, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-tertiary: #94a3b8;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1a1f35 100%);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--secondary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-hover);
+        }
+
+        /* Layout */
+        .container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: var(--glass-bg);
+            border-right: 1px solid var(--glass-border);
+            padding: 24px 16px;
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            width: 280px;
+            overflow-y: auto;
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 32px;
+            padding: 12px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent), #06b6d4);
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .sidebar-logo i {
+            font-size: 24px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 8px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(6, 182, 212, 0.15);
+            color: var(--accent);
+            border-left: 3px solid var(--accent);
+            padding-left: 13px;
+        }
+
+        .sidebar-menu i {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        /* Main Content */
+        .main {
+            margin-left: 280px;
+            padding: 32px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .header-title {
+            font-size: 28px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 24px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(6, 182, 212, 0.3);
+            transform: translateY(-4px);
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .kpi-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .kpi-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+        }
+
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin: 12px 0;
+            background: linear-gradient(135deg, var(--accent), #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .kpi-change {
+            font-size: 12px;
+            color: var(--text-tertiary);
+            margin-top: 8px;
+        }
+
+        .kpi-change.positive {
+            color: var(--success);
+        }
+
+        .kpi-change.negative {
+            color: var(--danger);
+        }
+
+        /* Grid Layouts */
+        .grid {
+            display: grid;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+        }
+
+        .grid-3 {
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        }
+
+        /* Charts */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 16px;
+        }
+
+        /* Tables */
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: 12px;
+            margin-top: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        table thead {
+            background: rgba(6, 182, 212, 0.08);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        table th {
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+        }
+
+        table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        table tbody tr:hover {
+            background: rgba(6, 182, 212, 0.05);
+        }
+
+        /* Status Badges */
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .badge-info {
+            background: rgba(6, 182, 212, 0.2);
+            color: var(--accent);
+        }
+
+        .badge-critical {
+            background: rgba(239, 68, 68, 0.3);
+            color: #ff6b6b;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Activity Log */
+        .activity-log {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 16px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+            font-size: 12px;
+        }
+
+        .log-entry {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            gap: 12px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .log-time {
+            color: var(--text-tertiary);
+            min-width: 80px;
+        }
+
+        .log-message {
+            flex: 1;
+            word-break: break-all;
+        }
+
+        .log-device-connected {
+            color: var(--success);
+        }
+
+        .log-device-disconnected {
+            color: var(--danger);
+        }
+
+        .log-packet-forwarded {
+            color: var(--accent);
+        }
+
+        .log-transaction-processed {
+            color: #10b981;
+        }
+
+        .log-fraud-alert {
+            color: var(--warning);
+            font-weight: 600;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #0891b2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(6, 182, 212, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(6, 182, 212, 0.1);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(6, 182, 212, 0.2);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        /* Fraud Alert */
+        .fraud-alert-card {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-left: 4px solid var(--danger);
+        }
+
+        .fraud-score {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--danger);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        /* Network Visualizer */
+        .network-canvas-container {
+            background: var(--secondary);
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            margin-top: 16px;
+            position: relative;
+            min-height: 350px;
+        }
+
+        canvas {
+            display: block;
+            border-radius: 12px;
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--secondary);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 24px;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .modal-field {
+            margin-bottom: 16px;
+        }
+
+        .modal-field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .modal-field input,
+        .modal-field select {
+            width: 100%;
+            padding: 10px 12px;
+            background: var(--primary);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .modal-field input:focus,
+        .modal-field select:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: rgba(6, 182, 212, 0.05);
+        }
+
+        /* Loading Animation */
+        .loading-spinner {
+            border: 2px solid var(--glass-border);
+            border-top: 2px solid var(--accent);
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                border-right: none;
+                border-bottom: 1px solid var(--glass-border);
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 16px;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar-menu {
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+
+            .sidebar-menu li {
+                margin-bottom: 0;
+            }
+
+            .sidebar-logo {
+                margin-bottom: 0;
+            }
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .tab {
+            padding: 12px 16px;
+            border: none;
+            background: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .tab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+        }
+
+        /* Search & Filter */
+        .search-box {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .search-box input,
+        .search-box select {
+            padding: 10px 12px;
+            background: var(--primary);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 13px;
+        }
+
+        .search-box input::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        .search-box input:focus,
+        .search-box select:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: rgba(6, 182, 212, 0.05);
+        }
+
+        /* Transaction Row */
+        .transaction-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.2s ease;
+        }
+
+        .transaction-row:hover {
+            background: rgba(6, 182, 212, 0.05);
+            padding: 12px;
+            border-radius: 8px;
+            margin: 0 -12px;
+            padding: 12px 12px;
+        }
+
+        .transaction-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .transaction-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), #0891b2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+        }
+
+        .transaction-details {
+            flex: 1;
+        }
+
+        .transaction-from-to {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .transaction-time {
+            font-size: 11px;
+            color: var(--text-tertiary);
+        }
+
+        .transaction-amount {
+            font-size: 14px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--success), #059669);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-divider {
+            height: 1px;
+            background: var(--glass-border);
+            margin: 24px 0;
+        }
+
+        .network-node {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: rgba(6, 182, 212, 0.1);
+            border: 1px solid var(--accent);
+            border-radius: 20px;
+            font-size: 12px;
+            margin: 4px;
+            font-weight: 600;
+        }
+
+        .network-node.online {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .network-node.offline {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .network-node-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulse 2s infinite;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-tertiary);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 24px;
+            border-top: 1px solid var(--glass-border);
+            margin-top: 32px;
+            color: var(--text-tertiary);
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fas fa-wifi-3"></i>
+                <span>UPI Mesh</span>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a class="active" onclick="showSection('dashboard')"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+                <li><a onclick="showSection('analytics')"><i class="fas fa-chart-bar"></i> Analytics</a></li>
+                <li><a onclick="showSection('fraud')"><i class="fas fa-shield-alt"></i> Fraud Detection</a></li>
+                <li><a onclick="showSection('network')"><i class="fas fa-network-wired"></i> Network Map</a></li>
+                <li><a onclick="showSection('ledger')"><i class="fas fa-receipt"></i> Ledger</a></li>
+                <li><a onclick="showSection('activity')"><i class="fas fa-stream"></i> Activity</a></li>
+                <li><a onclick="showSection('demo')"><i class="fas fa-flask"></i> Demo Controls</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main">
+            <!-- Dashboard Section -->
+            <section id="dashboard-section" class="section">
+                <div class="header">
+                    <div class="header-title">
+                        <i class="fas fa-chart-line"></i>
+                        Dashboard Overview
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" onclick="refreshDashboard()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="card-title">💰 Total Transactions</div>
+                        <div class="kpi-value" id="kpi-transactions">0</div>
+                        <div class="kpi-change positive"><i class="fas fa-arrow-up"></i> Real-time</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="card-title">✅ Success Rate</div>
+                        <div class="kpi-value" id="kpi-success">0%</div>
+                        <div class="kpi-change positive"><i class="fas fa-check-circle"></i> All Good</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="card-title">❌ Failed Transactions</div>
+                        <div class="kpi-value" id="kpi-failed">0</div>
+                        <div class="kpi-change"><i class="fas fa-times-circle"></i> Rejected</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="card-title">📡 Total Amount</div>
+                        <div class="kpi-value" id="kpi-amount">₹0</div>
+                        <div class="kpi-change positive"><i class="fas fa-coins"></i> Settled</div>
+                    </div>
+                </div>
+
+                <!-- Network Status -->
+                <div class="card">
+                    <div class="card-title">🌐 Network Status</div>
+                    <div style="display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 150px;">
+                            <div style="font-size: 24px; font-weight: 700; color: var(--success);" id="online-devices">0</div>
+                            <div style="font-size: 12px; color: var(--text-tertiary); margin-top: 4px;">Online Devices</div>
+                        </div>
+                        <div style="flex: 1; min-width: 150px;">
+                            <div style="font-size: 24px; font-weight: 700; color: var(--danger);" id="offline-devices">0</div>
+                            <div style="font-size: 12px; color: var(--text-tertiary); margin-top: 4px;">Offline Devices</div>
+                        </div>
+                        <div style="flex: 1; min-width: 150px;">
+                            <div style="font-size: 24px; font-weight: 700; color: var(--accent);" id="total-devices">0</div>
+                            <div style="font-size: 12px; color: var(--text-tertiary); margin-top: 4px;">Total Devices</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analytics Section -->
+            <section id="analytics-section" class="section" style="display: none;">
+                <div class="header">
+                    <div class="header-title">
+                        <i class="fas fa-chart-bar"></i>
+                        Transaction Analytics
+                    </div>
+                </div>
+
+                <div class="grid grid-2">
+                    <!-- Bar Chart -->
+                    <div class="card">
+                        <div class="card-title">📊 Daily Transaction Volume</div>
+                        <div class="chart-container">
+                            <canvas id="hourlyChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Pie Chart -->
+                    <div class="card">
+                        <div class="card-title">📈 Transaction Status Distribution</div>
+                        <div class="chart-container">
+                            <canvas id="statusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-2">
+                    <!-- Line Chart -->
+                    <div class="card">
+                        <div class="card-title">📉 Cumulative Transaction Amount</div>
+                        <div class="chart-container">
+                            <canvas id="amountChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Network Distribution -->
+                    <div class="card">
+                        <div class="card-title">🌐 Device Network Distribution</div>
+                        <div class="chart-container">
+                            <canvas id="deviceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Fraud Detection Section -->
+            <section id="fraud-section" class="section" style="display: none;">
+                <div class="header">
+                    <div class="header-title">
+                        <i class="fas fa-shield-alt"></i>
+                        AI Fraud Detection Panel
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" onclick="refreshFraudAlerts()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <div id="fraud-alerts-container"></div>
+            </section>
+
+            <!-- Network Visualizer Section -->
+            <section id="network-section" class="section" style="display: none;">
+                <div class="header">
+                    <div class="header-title">
+                        <i class="fas fa-network-wired"></i>
+                        Mesh Network Visualizer
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" onclick="refreshNetworkStatus()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Real-time Network Topology</div>
+                    <div class="network-canvas-container">
+                        <canvas id="networkCanvas"></canvas>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <div class="card-title" style="margin-bottom: 12px;">Connected Devices</div>
+                        <div id="network-devices"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Ledger Section -->
+            <section id="ledger-section" class="section" style="display: none;">
+                <div class="header">
+                    <div class="header-title">
+                        <i class="fas fa-receipt"></i>
+                        Transaction Ledger
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" onclick="exportCSV()">
+                            <i class="fas fa-download"></i> Export CSV
+                        </button>
+                    </div>
+                </div>
+
+                <div class="search-box">
+                    <input type="text" id="search-ledger" placeholder="Search VPA, amount..." onkeyup="filterLedger()">
+                    <select id="filter-status" onchange="filterLedger()">
+                        <option value="">All Status</option>
+                        <option value="SETTLED">Settled</option>
+                        <option value="REJECTED">Rejected</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="filterLedger()">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>From</th>
+                                    <th>To</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Bridge</th>
+                                    <th>Hops</th>
+                                    <th>Settled</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ledger-tbody">
+                                <tr><td colspan="9" style="text-align: center; padding: 40px;">Loading transactions...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Activity Section -->
+            <section id="activity-section" class="section" style="display: none;">
+                <div class="header">
+                    <div class="header-title">
+                        <i class="fas fa-stream"></i>
+                        Activity Log
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" onclick="clearActivityLog()">
+                            <i class="fas fa-trash"></i> Clear
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="activity-log" id="activity-log"></div>
+                </div>
+            </section>
+
+            <!-- Demo Controls Section -->
+            <section id="demo-section" class="section" style="display: none;">
+                <div class="header">
+                    <div class="header-title">
+                        <i class="fas fa-flask"></i>
+                        Demo Controls
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">🎬 Demo Flow</div>
+                    
+                    <div style="margin: 24px 0;">
+                        <div style="margin-bottom: 20px; padding: 16px; background: rgba(6, 182, 212, 0.1); border-radius: 8px; border-left: 3px solid var(--accent);">
+                            <strong>Step 1: Compose Payment</strong>
+                            <div style="margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px;">
+                                <select id="senderVpa">
+                                    <option>alice@demo</option>
+                                    <option>bob@demo</option>
+                                    <option>carol@demo</option>
+                                </select>
+                                <select id="receiverVpa">
+                                    <option>bob@demo</option>
+                                    <option>carol@demo</option>
+                                    <option>alice@demo</option>
+                                    <option>dave@demo</option>
+                                </select>
+                                <input type="number" id="amount" placeholder="Amount" value="500" style="padding: 10px 12px; background: var(--primary); border: 1px solid var(--glass-border); border-radius: 8px; color: var(--text-primary);">
+                                <input type="text" id="pin" placeholder="PIN" value="1234" maxlength="4" style="padding: 10px 12px; background: var(--primary); border: 1px solid var(--glass-border); border-radius: 8px; color: var(--text-primary);">
+                                <button class="btn btn-primary" onclick="sendPacket()">
+                                    <i class="fas fa-paper-plane"></i> Send
+                                </button>
+                            </div>
+                        </div>
+
+                        <div style="margin-bottom: 20px; padding: 16px; background: rgba(6, 182, 212, 0.1); border-radius: 8px; border-left: 3px solid var(--accent);">
+                            <strong>Step 2: Gossip</strong>
+                            <div style="margin-top: 12px;">
+                                <button class="btn btn-secondary" onclick="gossip()">
+                                    <i class="fas fa-exchange-alt"></i> Run Gossip Round
+                                </button>
+                            </div>
+                        </div>
+
+                        <div style="margin-bottom: 20px; padding: 16px; background: rgba(6, 182, 212, 0.1); border-radius: 8px; border-left: 3px solid var(--accent);">
+                            <strong>Step 3: Flush Bridges</strong>
+                            <div style="margin-top: 12px;">
+                                <button class="btn btn-secondary" onclick="flushBridges()">
+                                    <i class="fas fa-cloud-upload-alt"></i> Upload to Backend
+                                </button>
+                            </div>
+                        </div>
+
+                        <div style="margin-bottom: 0; padding: 16px; background: rgba(239, 68, 68, 0.1); border-radius: 8px; border-left: 3px solid var(--danger);">
+                            <strong>Reset</strong>
+                            <div style="margin-top: 12px;">
+                                <button class="btn btn-danger" onclick="resetMesh()">
+                                    <i class="fas fa-redo"></i> Reset Mesh
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 24px;">
+                    <div class="card-title">📱 Mesh Devices</div>
+                    <div id="devices-list" style="margin-top: 16px;"></div>
+                </div>
+
+                <div class="card" style="margin-top: 24px;">
+                    <div class="card-title">🏦 Account Balances</div>
+                    <div class="table-responsive" style="margin-top: 16px;">
+                        <table>
+                            <thead>
+                                <tr><th>VPA</th><th>Holder</th><th>Balance</th></tr>
+                            </thead>
+                            <tbody id="accounts-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            
+            <div class="footer">
+                <i class="fas fa-copyright"></i> 2026 UPI Offline Mesh Payment System • Professional Edition
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction Detail Modal -->
+    <div id="transactionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Transaction Details</h3>
+                <button class="modal-close" onclick="closeModal('transactionModal')">×</button>
+            </div>
+            <div class="modal-body" id="transaction-detail"></div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let hourlyChart, statusChart, amountChart, deviceChart;
+        let networkCanvas, networkCtx;
+
+        // Initialize
+        async function init() {
+            showSection('dashboard');
+            setInterval(refreshDashboard, 5000);
+            setInterval(updateActivityLog, 2000);
+        }
+
+        // Section Management
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+            document.querySelectorAll('.sidebar-menu a').forEach(a => a.classList.remove('active'));
+
+            // Show selected section
+            document.getElementById(sectionName + '-section').style.display = 'block';
+            if (event && event.target) {
+                event.target.classList.add('active');
+            } else {
+                // Find the menu item for this section and mark it active
+                const sectionMap = {
+                    'dashboard': 0,
+                    'analytics': 1,
+                    'fraud': 2,
+                    'network': 3,
+                    'ledger': 4,
+                    'activity': 5,
+                    'demo': 6
+                };
+                const menuItems = document.querySelectorAll('.sidebar-menu a');
+                if (menuItems[sectionMap[sectionName]]) {
+                    menuItems[sectionMap[sectionName]].classList.add('active');
+                }
+            }
+
+            // Load section data
+            if (sectionName === 'dashboard') {
+                refreshDashboard();
+            } else if (sectionName === 'analytics') {
+                setTimeout(() => loadAnalytics(), 100);
+            } else if (sectionName === 'fraud') {
+                refreshFraudAlerts();
+            } else if (sectionName === 'network') {
+                setTimeout(() => drawNetworkVisualization(), 100);
+            } else if (sectionName === 'ledger') {
+                loadLedger();
+            } else if (sectionName === 'activity') {
+                updateActivityLog();
+            } else if (sectionName === 'demo') {
+                loadDemoData();
+            }
+        }
+
+        // Dashboard
+        async function refreshDashboard() {
+            try {
+                const analytics = await fetch('/api/analytics').then(r => r.json());
+                const networkStatus = await fetch('/api/network-status').then(r => r.json());
+
+                document.getElementById('kpi-transactions').textContent = analytics.totalTransactions;
+                document.getElementById('kpi-success').textContent = analytics.successRate;
+                document.getElementById('kpi-failed').textContent = analytics.failedTransactions;
+                document.getElementById('kpi-amount').textContent = '₹' + parseFloat(analytics.totalAmount).toLocaleString('en-IN', {maximumFractionDigits: 2});
+                
+                document.getElementById('online-devices').textContent = networkStatus.onlineDevices;
+                document.getElementById('offline-devices').textContent = networkStatus.offlineDevices;
+                document.getElementById('total-devices').textContent = networkStatus.totalDevices;
+
+                logActivity('system', '🔄 Dashboard updated');
+            } catch (e) {
+                console.error('Error refreshing dashboard:', e);
+            }
+        }
+
+        // Analytics
+        async function loadAnalytics() {
+            try {
+                const analytics = await fetch('/api/analytics').then(r => r.json());
+                const transactions = await fetch('/api/transactions').then(r => r.json());
+
+                // Hourly Chart
+                const hourlyData = Object.values(analytics.hourlyVolume);
+                const hourlyLabels = Object.keys(analytics.hourlyVolume);
+
+                if (hourlyChart) hourlyChart.destroy();
+                const hourlyCtx = document.getElementById('hourlyChart').getContext('2d');
+                hourlyChart = new Chart(hourlyCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: hourlyLabels,
+                        datasets: [{
+                            label: 'Transactions',
+                            data: hourlyData,
+                            backgroundColor: 'rgba(6, 182, 212, 0.6)',
+                            borderColor: 'rgba(6, 182, 212, 1)',
+                            borderWidth: 1,
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                            x: { ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(255,255,255,0.1)' } }
+                        }
+                    }
+                });
+
+                // Status Chart
+                if (statusChart) statusChart.destroy();
+                const statusCtx = document.getElementById('statusChart').getContext('2d');
+                statusChart = new Chart(statusCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Settled', 'Failed'],
+                        datasets: [{
+                            data: [analytics.successfulTransactions, analytics.failedTransactions],
+                            backgroundColor: ['rgba(16, 185, 129, 0.6)', 'rgba(239, 68, 68, 0.6)'],
+                            borderColor: ['#10b981', '#ef4444'],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { labels: { color: '#cbd5e1' } }
+                        }
+                    }
+                });
+
+                // Amount Chart
+                const cumulativeAmount = [];
+                let sum = 0;
+                transactions.reverse().forEach(tx => {
+                    sum += parseFloat(tx.amount);
+                    cumulativeAmount.push(sum);
+                });
+
+                if (amountChart) amountChart.destroy();
+                const amountCtx = document.getElementById('amountChart').getContext('2d');
+                amountChart = new Chart(amountCtx, {
+                    type: 'line',
+                    data: {
+                        labels: transactions.map((t, i) => 'T' + (i+1)),
+                        datasets: [{
+                            label: 'Cumulative Amount (₹)',
+                            data: cumulativeAmount,
+                            borderColor: 'rgba(6, 182, 212, 1)',
+                            backgroundColor: 'rgba(6, 182, 212, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            fill: true,
+                            pointBackgroundColor: 'rgba(6, 182, 212, 1)',
+                            pointRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { labels: { color: '#cbd5e1' } } },
+                        scales: {
+                            y: { ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                            x: { ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(255,255,255,0.1)' } }
+                        }
+                    }
+                });
+
+                // Device Chart
+                if (deviceChart) deviceChart.destroy();
+                const deviceCtx = document.getElementById('deviceChart').getContext('2d');
+                deviceChart = new Chart(deviceCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Online (Bridge)', 'Offline'],
+                        datasets: [{
+                            data: [1, 4],
+                            backgroundColor: ['rgba(16, 185, 129, 0.6)', 'rgba(239, 68, 68, 0.6)'],
+                            borderColor: ['#10b981', '#ef4444'],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { labels: { color: '#cbd5e1' } } }
+                    }
+                });
+
+                logActivity('system', '📊 Analytics loaded');
+            } catch (e) {
+                console.error('Error loading analytics:', e);
+            }
+        }
+
+        // Fraud Detection
+        async function refreshFraudAlerts() {
+            try {
+                const alerts = await fetch('/api/fraud-alerts').then(r => r.json());
+                const container = document.getElementById('fraud-alerts-container');
+
+                if (alerts.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">✅</div><div>No fraud alerts detected</div></div>';
+                    return;
+                }
+
+                let html = '';
+                alerts.forEach(alert => {
+                    const riskColor = alert.riskLevel === 'critical' ? '#ff6b6b' : 
+                                    alert.riskLevel === 'high' ? '#ffa94d' : '#4dabf7';
+                    html += `
+                        <div class="card fraud-alert-card" style="margin-bottom: 16px;">
+                            <div style="display: flex; gap: 16px; align-items: flex-start;">
+                                <div class="fraud-score">${alert.fraudScore}</div>
+                                <div style="flex: 1;">
+                                    <div style="font-weight: 600; margin-bottom: 4px;">
+                                        ${alert.type.toUpperCase().replace(/_/g, ' ')}
+                                    </div>
+                                    <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">
+                                        ${alert.message}
+                                    </div>
+                                    <div style="display: flex; gap: 16px; font-size: 12px;">
+                                        <span>From: <strong>${alert.senderVpa}</strong></span>
+                                        <span>To: <strong>${alert.receiverVpa}</strong></span>
+                                        <span>Amount: <strong>₹${alert.amount}</strong></span>
+                                    </div>
+                                    <div style="display: flex; gap: 8px; margin-top: 12px;">
+                                        <span class="badge badge-${alert.riskLevel === 'critical' ? 'critical' : alert.riskLevel === 'high' ? 'danger' : 'warning'}">${alert.riskLevel}</span>
+                                        <span class="badge badge-info">${new Date(alert.detectedAt).toLocaleTimeString()}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+                logActivity('fraud', '🚨 Fraud alerts refreshed (' + alerts.length + ' detected)');
+            } catch (e) {
+                console.error('Error loading fraud alerts:', e);
+            }
+        }
+
+        // Network Visualizer
+        async function drawNetworkVisualization() {
+            try {
+                const networkStatus = await fetch('/api/network-status').then(r => r.json());
+                networkCanvas = document.getElementById('networkCanvas');
+                networkCtx = networkCanvas.getContext('2d');
+
+                // Set canvas size
+                networkCanvas.width = networkCanvas.offsetWidth;
+                networkCanvas.height = 350;
+
+                // Draw background
+                networkCtx.fillStyle = '#1e293b';
+                networkCtx.fillRect(0, 0, networkCanvas.width, networkCanvas.height);
+
+                // Draw grid
+                networkCtx.strokeStyle = 'rgba(255,255,255,0.05)';
+                networkCtx.lineWidth = 1;
+                for (let i = 0; i < networkCanvas.width; i += 50) {
+                    networkCtx.beginPath();
+                    networkCtx.moveTo(i, 0);
+                    networkCtx.lineTo(i, networkCanvas.height);
+                    networkCtx.stroke();
+                }
+                for (let i = 0; i < networkCanvas.height; i += 50) {
+                    networkCtx.beginPath();
+                    networkCtx.moveTo(0, i);
+                    networkCtx.lineTo(networkCanvas.width, i);
+                    networkCtx.stroke();
+                }
+
+                // Draw nodes
+                const devices = networkStatus.devices;
+                const radius = Math.min(networkCanvas.width, networkCanvas.height) / 2.5;
+                const centerX = networkCanvas.width / 2;
+                const centerY = networkCanvas.height / 2;
+
+                // Draw connections
+                networkCtx.strokeStyle = 'rgba(6, 182, 212, 0.3)';
+                networkCtx.lineWidth = 2;
+                const bridgeDevice = devices.find(d => d.online);
+                devices.forEach((device, index) => {
+                    if (bridgeDevice && index !== devices.indexOf(bridgeDevice)) {
+                        const angle1 = (index / devices.length) * Math.PI * 2;
+                        const x1 = centerX + radius * Math.cos(angle1);
+                        const y1 = centerY + radius * Math.sin(angle1);
+
+                        const bridgeIndex = devices.indexOf(bridgeDevice);
+                        const angle2 = (bridgeIndex / devices.length) * Math.PI * 2;
+                        const x2 = centerX + radius * Math.cos(angle2);
+                        const y2 = centerY + radius * Math.sin(angle2);
+
+                        networkCtx.beginPath();
+                        networkCtx.moveTo(x1, y1);
+                        networkCtx.lineTo(x2, y2);
+                        networkCtx.stroke();
+                    }
+                });
+
+                // Draw device nodes
+                devices.forEach((device, index) => {
+                    const angle = (index / devices.length) * Math.PI * 2;
+                    const x = centerX + radius * Math.cos(angle);
+                    const y = centerY + radius * Math.sin(angle);
+
+                    // Draw circle
+                    networkCtx.fillStyle = device.online ? 'rgba(16, 185, 129, 0.6)' : 'rgba(239, 68, 68, 0.6)';
+                    networkCtx.beginPath();
+                    networkCtx.arc(x, y, 25, 0, Math.PI * 2);
+                    networkCtx.fill();
+
+                    // Draw border
+                    networkCtx.strokeStyle = device.online ? '#10b981' : '#ef4444';
+                    networkCtx.lineWidth = 2;
+                    networkCtx.stroke();
+
+                    // Draw icon
+                    networkCtx.fillStyle = 'white';
+                    networkCtx.font = 'bold 14px Arial';
+                    networkCtx.textAlign = 'center';
+                    networkCtx.textBaseline = 'middle';
+                    networkCtx.fillText(device.online ? '🌐' : '📱', x, y);
+
+                    // Draw label
+                    networkCtx.fillStyle = '#cbd5e1';
+                    networkCtx.font = '12px Arial';
+                    networkCtx.fillText(device.id.replace('phone-', ''), x, y + 40);
+                    networkCtx.fillText(device.packets + ' packets', x, y + 55);
+                });
+
+                // Draw legend
+                networkCtx.fillStyle = '#cbd5e1';
+                networkCtx.font = '12px Arial';
+                networkCtx.textAlign = 'left';
+                networkCtx.fillText('🌐 Online (Bridge)', 20, 30);
+                networkCtx.fillText('📱 Offline Device', 20, 50);
+
+                // Update device list
+                let devicesHtml = '';
+                devices.forEach(d => {
+                    devicesHtml += `<div class="network-node ${d.online ? 'online' : 'offline'}">
+                        <div class="network-node-dot"></div>
+                        ${d.id} - ${d.packets} packets
+                    </div>`;
+                });
+                document.getElementById('network-devices').innerHTML = devicesHtml;
+
+                logActivity('network', '🌐 Network visualization updated');
+            } catch (e) {
+                console.error('Error drawing network:', e);
+            }
+        }
+
+        async function refreshNetworkStatus() {
+            await drawNetworkVisualization();
+        }
+
+        // Ledger
+        async function loadLedger() {
+            try {
+                const transactions = await fetch('/api/transactions').then(r => r.json());
+                renderLedger(transactions);
+                logActivity('system', '📋 Ledger loaded (' + transactions.length + ' transactions)');
+            } catch (e) {
+                console.error('Error loading ledger:', e);
+            }
+        }
+
+        function renderLedger(transactions) {
+            const tbody = document.getElementById('ledger-tbody');
+            if (transactions.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 40px;">No transactions found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = transactions.map(tx => `
+                <tr>
+                    <td>${tx.id}</td>
+                    <td>${tx.senderVpa}</td>
+                    <td>${tx.receiverVpa}</td>
+                    <td style="font-weight: 600; color: #10b981;">₹${parseFloat(tx.amount).toFixed(2)}</td>
+                    <td><span class="badge ${tx.status === 'SETTLED' ? 'badge-success' : 'badge-danger'}">${tx.status}</span></td>
+                    <td>${tx.bridgeNodeId}</td>
+                    <td>${tx.hopCount}</td>
+                    <td>${new Date(tx.settledAt).toLocaleTimeString()}</td>
+                    <td><button class="btn btn-secondary" onclick="showTransactionDetails(${tx.id})"><i class="fas fa-eye"></i></button></td>
+                </tr>
+            `).join('');
+        }
+
+        function filterLedger() {
+            const search = document.getElementById('search-ledger').value.toLowerCase();
+            const status = document.getElementById('filter-status').value;
+            const rows = document.querySelectorAll('#ledger-tbody tr');
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                const rowStatus = row.cells[4].textContent;
+                const matches = (text.includes(search)) && (!status || rowStatus.includes(status));
+                row.style.display = matches ? '' : 'none';
+            });
+        }
+
+        function showTransactionDetails(txId) {
+            fetch('/api/transactions').then(r => r.json()).then(txs => {
+                const tx = txs.find(t => t.id === txId);
+                if (tx) {
+                    document.getElementById('transaction-detail').innerHTML = `
+                        <div style="display: flex; flex-direction: column; gap: 12px;">
+                            <div>
+                                <label style="color: var(--text-secondary); font-size: 12px;">Transaction ID</label>
+                                <div style="font-weight: 600;">${tx.id}</div>
+                            </div>
+                            <div>
+                                <label style="color: var(--text-secondary); font-size: 12px;">From</label>
+                                <div style="font-weight: 600;">${tx.senderVpa}</div>
+                            </div>
+                            <div>
+                                <label style="color: var(--text-secondary); font-size: 12px;">To</label>
+                                <div style="font-weight: 600;">${tx.receiverVpa}</div>
+                            </div>
+                            <div>
+                                <label style="color: var(--text-secondary); font-size: 12px;">Amount</label>
+                                <div style="font-weight: 600; color: #10b981;">₹${parseFloat(tx.amount).toFixed(2)}</div>
+                            </div>
+                            <div>
+                                <label style="color: var(--text-secondary); font-size: 12px;">Status</label>
+                                <div><span class="badge ${tx.status === 'SETTLED' ? 'badge-success' : 'badge-danger'}">${tx.status}</span></div>
+                            </div>
+                            <div>
+                                <label style="color: var(--text-secondary); font-size: 12px;">Bridge Node</label>
+                                <div style="font-weight: 600;">${tx.bridgeNodeId}</div>
+                            </div>
+                            <div>
+                                <label style="color: var(--text-secondary); font-size: 12px;">Hops</label>
+                                <div style="font-weight: 600;">${tx.hopCount}</div>
+                            </div>
+                            <div>
+                                <label style="color: var(--text-secondary); font-size: 12px;">Signed At</label>
+                                <div>${new Date(tx.signedAt).toLocaleString()}</div>
+                            </div>
+                            <div>
+                                <label style="color: var(--text-secondary); font-size: 12px;">Settled At</label>
+                                <div>${new Date(tx.settledAt).toLocaleString()}</div>
+                            </div>
+                            <div>
+                                <label style="color: var(--text-secondary); font-size: 12px;">Packet Hash</label>
+                                <div style="word-break: break-all; font-family: monospace; font-size: 11px;">${tx.packetHash}</div>
+                            </div>
+                        </div>
+                    `;
+                    document.getElementById('transactionModal').classList.add('active');
+                }
+            });
+        }
+
+        function exportCSV() {
+            fetch('/api/transactions').then(r => r.json()).then(transactions => {
+                const csv = [
+                    ['ID', 'From', 'To', 'Amount', 'Status', 'Bridge', 'Hops', 'Signed At', 'Settled At'],
+                    ...transactions.map(t => [
+                        t.id,
+                        t.senderVpa,
+                        t.receiverVpa,
+                        t.amount,
+                        t.status,
+                        t.bridgeNodeId,
+                        t.hopCount,
+                        new Date(t.signedAt).toLocaleString(),
+                        new Date(t.settledAt).toLocaleString()
+                    ])
+                ].map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
+
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `transactions-${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+
+                logActivity('system', '📥 Transactions exported to CSV');
+            });
+        }
+
+        // Activity Log
+        let activityLogs = [];
+
+        function logActivity(category, message) {
+            const time = new Date().toLocaleTimeString('en-US', { hour12: false });
+            activityLogs.unshift({ time, category, message });
+            if (activityLogs.length > 100) activityLogs.pop();
+        }
+
+        async function updateActivityLog() {
+            const logDiv = document.getElementById('activity-log');
+            logDiv.innerHTML = activityLogs.map(log => `
+                <div class="log-entry">
+                    <span class="log-time">${log.time}</span>
+                    <span class="log-message log-${log.category}">${log.message}</span>
+                </div>
+            `).join('');
+            logDiv.scrollTop = 0;
+        }
+
+        function clearActivityLog() {
+            if (confirm('Clear all activity logs?')) {
+                activityLogs = [];
+                updateActivityLog();
+                logActivity('system', '🗑 Activity log cleared');
+            }
+        }
+
+        // Demo Functions
+        async function loadDemoData() {
+            try {
+                // Load devices
+                const meshState = await fetch('/api/mesh/state').then(r => r.json());
+                let devicesHtml = '';
+                meshState.devices.forEach(d => {
+                    devicesHtml += `
+                        <div style="padding: 12px; background: rgba(6, 182, 212, 0.05); border-radius: 8px; margin-bottom: 8px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <strong>${d.deviceId}</strong>
+                                <span class="badge ${d.hasInternet ? 'badge-success' : 'badge-danger'}">${d.hasInternet ? '🌐 Online' : '📱 Offline'}</span>
+                            </div>
+                            <div style="font-size: 12px; color: var(--text-tertiary);">Holding ${d.packetCount} packet(s)</div>
+                            <div style="display: flex; gap: 4px; flex-wrap: wrap; margin-top: 8px;">
+                                ${d.packetIds.map(id => `<span class="badge badge-info">${id}</span>`).join('')}
+                            </div>
+                        </div>
+                    `;
+                });
+                document.getElementById('devices-list').innerHTML = devicesHtml;
+
+                // Load accounts
+                const accounts = await fetch('/api/accounts').then(r => r.json());
+                document.querySelector('#accounts-table').innerHTML = accounts.map(a => `
+                    <tr>
+                        <td>${a.vpa}</td>
+                        <td>${a.holderName}</td>
+                        <td style="font-weight: 600; color: #10b981;">₹${parseFloat(a.balance).toFixed(2)}</td>
+                    </tr>
+                `).join('');
+
+                logActivity('demo', '📋 Demo data loaded');
+            } catch (e) {
+                console.error('Error loading demo data:', e);
+            }
+        }
+
+        async function sendPacket() {
+            try {
+                const body = {
+                    senderVpa: document.getElementById('senderVpa').value,
+                    receiverVpa: document.getElementById('receiverVpa').value,
+                    amount: parseFloat(document.getElementById('amount').value),
+                    pin: document.getElementById('pin').value,
+                    ttl: 5,
+                    startDevice: 'phone-alice'
+                };
+                const r = await fetch('/api/demo/send', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                }).then(r => r.json());
+
+                logActivity('demo', `📤 Packet injected: ${r.packetId.substring(0, 8)} at ${r.injectedAt}`);
+                loadDemoData();
+            } catch (e) {
+                logActivity('error', '❌ Error sending packet');
+                console.error(e);
+            }
+        }
+
+        async function gossip() {
+            try {
+                const r = await fetch('/api/mesh/gossip', { method: 'POST' }).then(r => r.json());
+                logActivity('demo', `🔄 Gossip: ${r.transfers} transfer(s)`);
+                loadDemoData();
+            } catch (e) {
+                logActivity('error', '❌ Error during gossip');
+                console.error(e);
+            }
+        }
+
+        async function flushBridges() {
+            try {
+                const r = await fetch('/api/mesh/flush', { method: 'POST' }).then(r => r.json());
+                logActivity('demo', `📡 ${r.uploadsAttempted} bridge upload(s)`);
+                r.results.forEach(res => {
+                    logActivity('demo', `   ${res.bridgeNode} → ${res.outcome}`);
+                });
+                loadDemoData();
+                loadLedger();
+            } catch (e) {
+                logActivity('error', '❌ Error flushing bridges');
+                console.error(e);
+            }
+        }
+
+        async function resetMesh() {
+            if (!confirm('Reset mesh and idempotency cache?')) return;
+            try {
+                await fetch('/api/mesh/reset', { method: 'POST' });
+                logActivity('demo', '🗑 Mesh reset');
+                loadDemoData();
+            } catch (e) {
+                logActivity('error', '❌ Error resetting mesh');
+                console.error(e);
+            }
+        }
+
+        // Modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+
+        // Initialize
+        init();
+    </script>
+</body>
+</html>
+            </select>
+            ₹<input type="number" id="amount" value="500" style="width: 100px">
+            PIN <input type="text" id="pin" value="1234" style="width: 80px" maxlength="4">
+            <button onclick="sendPacket()">📤 Inject into Mesh</button>
+        </div>
+
+        <div style="margin-top: 16px">
+            <span class="step-num">2</span><strong>Gossip</strong> — packets hop device-to-device
+            <button class="secondary" onclick="gossip()">🔄 Run Gossip Round</button>
+        </div>
+
+        <div style="margin-top: 16px">
+            <span class="step-num">3</span><strong>Bridge node walks outside, hits 4G</strong>
+            <button class="secondary" onclick="flushBridges()">📡 Bridges Upload to Backend</button>
+            <span class="small">(parallel — exercises idempotency)</span>
+        </div>
+
+        <div style="margin-top: 16px">
+            <button class="danger" onclick="resetMesh()">🗑 Reset Mesh + Cache</button>
+        </div>
+    </div>
+
+    <div class="grid grid-2">
+        <div class="card">
+            <h2>📱 Mesh Devices</h2>
+            <div id="devices"></div>
+        </div>
+
+        <div class="card">
+            <h2>🏦 Account Balances</h2>
+            <table id="accounts-table">
+                <thead><tr><th>VPA</th><th>Holder</th><th>Balance</th></tr></thead>
+                <tbody></tbody>
+            </table>
+            <p class="small" id="cacheInfo"></p>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top: 16px">
+        <h2>📜 Transaction Ledger</h2>
+        <table id="tx-table">
+            <thead><tr>
+                <th>ID</th><th>From</th><th>To</th><th>Amount</th>
+                <th>Status</th><th>Bridge</th><th>Hops</th><th>Settled</th>
+            </tr></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div class="card" style="margin-top: 16px">
+        <h2>🪵 Activity Log</h2>
+        <div id="log"></div>
+    </div>
+</div>
+
+<script>
+function log(msg) {
+    const el = document.getElementById('log');
+    el.textContent = '[' + new Date().toLocaleTimeString() + '] ' + msg + '\n' + el.textContent;
+}
+
+async function refresh() {
+    // Mesh state
+    const m = await fetch('/api/mesh/state').then(r => r.json());
+    const devicesDiv = document.getElementById('devices');
+    devicesDiv.innerHTML = m.devices.map(d => `
+        <div class="device ${d.hasInternet ? 'bridge' : 'offline'}">
+            <strong>${d.deviceId}</strong>
+            <span class="badge ${d.hasInternet ? 'badge-online' : 'badge-offline'}">
+                ${d.hasInternet ? '🌐 4G' : '🚫 OFFLINE'}
+            </span>
+            <span class="small">holding ${d.packetCount} packet(s)</span>
+            <div>${d.packetIds.map(id => `<span class="packet-id">${id}</span>`).join('')}</div>
+        </div>
+    `).join('');
+    document.getElementById('cacheInfo').textContent =
+        `Idempotency cache size: ${m.idempotencyCacheSize}`;
+
+    // Accounts
+    const accs = await fetch('/api/accounts').then(r => r.json());
+    document.querySelector('#accounts-table tbody').innerHTML = accs.map(a => `
+        <tr><td>${a.vpa}</td><td>${a.holderName}</td>
+            <td class="balance">₹${parseFloat(a.balance).toFixed(2)}</td></tr>
+    `).join('');
+
+    // Transactions
+    const txs = await fetch('/api/transactions').then(r => r.json());
+    document.querySelector('#tx-table tbody').innerHTML = txs.map(t => `
+        <tr>
+            <td>${t.id}</td><td>${t.senderVpa}</td><td>${t.receiverVpa}</td>
+            <td class="balance">₹${parseFloat(t.amount).toFixed(2)}</td>
+            <td class="status-${t.status}">${t.status}</td>
+            <td>${t.bridgeNodeId}</td><td>${t.hopCount}</td>
+            <td class="small">${new Date(t.settledAt).toLocaleTimeString()}</td>
+        </tr>
+    `).join('');
+}
+
+async function sendPacket() {
+    const body = {
+        senderVpa: document.getElementById('senderVpa').value,
+        receiverVpa: document.getElementById('receiverVpa').value,
+        amount: parseFloat(document.getElementById('amount').value),
+        pin: document.getElementById('pin').value,
+        ttl: 5,
+        startDevice: 'phone-alice'
+    };
+    const r = await fetch('/api/demo/send', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body)
+    }).then(r => r.json());
+    log(`📤 Packet ${r.packetId.substring(0,8)} encrypted & injected at ${r.injectedAt} (TTL ${r.ttl})`);
+    log(`   ciphertext (truncated): ${r.ciphertextPreview}`);
+    refresh();
+}
+
+async function gossip() {
+    const r = await fetch('/api/mesh/gossip', {method: 'POST'}).then(r => r.json());
+    log(`🔄 Gossip: ${r.transfers} transfer(s) — ${JSON.stringify(r.deviceCounts)}`);
+    refresh();
+}
+
+async function flushBridges() {
+    const r = await fetch('/api/mesh/flush', {method: 'POST'}).then(r => r.json());
+    log(`📡 ${r.uploadsAttempted} bridge upload(s):`);
+    r.results.forEach(res => {
+        log(`   ${res.bridgeNode} packet ${res.packetId} → ${res.outcome}` +
+            (res.reason ? ` (${res.reason})` : ''));
+    });
+    refresh();
+}
+
+async function resetMesh() {
+    await fetch('/api/mesh/reset', {method: 'POST'});
+    log('🗑 mesh + idempotency cache cleared');
+    refresh();
+}
+
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>
